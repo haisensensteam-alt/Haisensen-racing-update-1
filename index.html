@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HAISENSEN RACING - Nitro, Car & Headlight Detail Update</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9fc9df;font-family:Tahoma,Arial;color:#fff}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.p{background:#07131dcc;border:1px solid #ffffff55;border-radius:11px;padding:8px 11px;font-size:12px;line-height:1.7}
+#speed{font-size:25px;font-weight:bold;direction:ltr;text-align:center}
+#controls{position:fixed;bottom:16px;left:0;right:0;padding:0 16px;display:flex;justify-content:space-between;pointer-events:none}
+.group{display:flex;gap:10px;pointer-events:auto}
+button{width:65px;height:65px;border-radius:50%;border:1px solid #ffffff80;background:#07131dcc;color:white;font-size:22px;touch-action:none}
+button.pedal{width:72px;border-radius:17px;font-size:14px}
+button:active,button.down{background:#247eae}
+#note{position:fixed;top:75px;left:10px;max-width:185px}
+</style></head><body>
+<canvas id="gl"></canvas>
+<style>
+#mainMenu{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 70% 45%,#291044 0%,#10091c 42%,#030307 100%);padding:20px}
+#mainMenu .panel{width:min(390px,94vw);padding:25px 22px;border:1px solid #a34cff;border-radius:22px;background:#080610eF;box-shadow:0 0 28px #8b2cff66;text-align:center}
+#mainMenu h1{margin:0 0 5px;font-size:30px;letter-spacing:2px;text-shadow:0 0 14px #a34cff}
+#mainMenu .sub{color:#caa7ff;margin-bottom:22px;font-size:12px;letter-spacing:3px}
+#secretToast{display:none;margin:12px auto 0;padding:10px;border:1px solid #35d9ff;border-radius:10px;color:#b9f5ff;background:#061b2add;box-shadow:0 0 22px #35d9ff66;font-size:12px;letter-spacing:1px}
+#mainMenu button{display:block;width:100%;height:auto;margin:10px 0;padding:13px;border-radius:12px;border:1px solid #8e42d9;background:linear-gradient(90deg,#21102f,#100b1b);font-size:17px;font-weight:bold;box-shadow:inset 0 0 15px #8a32ca33}
+#mainMenu button.primary{background:linear-gradient(90deg,#7626b9,#32105d);border-color:#d6a5ff}
+#mainMenu small{display:block;font-size:11px;color:#d7c6e8;font-weight:normal;margin-top:3px}
+#menuBack{display:none;position:fixed;z-index:10;top:82px;right:10px;width:auto;height:auto;padding:7px 12px;border-radius:9px;font-size:12px}
+#settingsPanel{display:none;position:fixed;inset:0;z-index:25;background:#05030deF;align-items:center;justify-content:center;padding:18px}
+#settingsPanel .inner{width:min(380px,94vw);padding:22px;border:1px solid #a34cff;border-radius:18px;background:#10091c;box-shadow:0 0 25px #8b2cff66}
+#settingsPanel label{display:block;margin:12px 0 5px;color:#d9c4ff}
+#settingsPanel select,#settingsPanel button{width:100%;padding:10px;border-radius:9px;background:#21102f;color:white;border:1px solid #8e42d9}
+#mainMenu .reset{border-color:#a33;background:linear-gradient(90deg,#391018,#18090e)}
+</style>
+<style>
+#garagePage{display:none;position:fixed;inset:0;z-index:24;overflow-y:auto;background:radial-gradient(ellipse at 50% 0%,#281044 0%,#090713 55%,#030307 100%);padding:18px 14px 28px}
+#garagePage .garageWrap{width:min(520px,100%);margin:0 auto;border:1px solid #a34cff;border-radius:20px;padding:18px;background:#090711ed;box-shadow:0 0 30px #8b2cff55}
+#garagePage h2{margin:0 0 5px;text-align:center;color:#e3c7ff;font-size:24px}
+#garagePage .gSub{text-align:center;color:#a98bc4;font-size:11px;letter-spacing:2px;margin-bottom:16px}
+#garagePage label{display:block;color:#d9c4ff;margin:12px 0 6px}
+#garagePage select,#garagePage .gAction{width:100%;padding:12px;border-radius:10px;background:#21102f;color:#fff;border:1px solid #8e42d9;font-size:14px}
+#garagePage .gAction{background:linear-gradient(90deg,#7626b9,#32105d);font-weight:bold;margin-top:10px}
+#garagePage .swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+#garagePage .swatch{width:100%;height:43px;border-radius:10px;border:2px solid #ffffff55;box-shadow:inset 0 0 9px #fff3}
+#garagePage .swatch.active{outline:2px solid white;outline-offset:2px}
+#garagePage .gStats{background:#171020;border:1px solid #63358b;border-radius:11px;padding:10px;margin-top:12px;font-size:12px;line-height:1.9}
+#garagePage .gBack{width:100%;height:auto;border-radius:10px;padding:11px;margin-top:10px;font-size:14px;background:#15101e}
+</style>
+<div id="garagePage"><div class="garageWrap"><h2>GARAGE</h2><div class="gSub">CUSTOMIZE YOUR RIDE</div>
+<label for="garageCars">انتخاب ماشین</label><select id="garageCars"><option value="bmw">BMW 528i • 2014</option><option value="m5">BMW M5</option><option value="benz">Mercedes C63</option><option value="porsche">Porsche 911</option><option value="gtr">Nissan GT-R</option><option value="soren">SOREN Hypercar</option></select>
+<button class="gAction" id="garageUnlock">انتخاب / باز کردن ماشین</button>
+<div class="gStats" id="garageStats">ماشین فعال: BMW 528i • 2014</div>
+<label>رنگ بدنه</label><div class="swatches" id="paintSwatches">
+<button class="swatch" data-paint="default" aria-label="رنگ اصلی" style="background:linear-gradient(135deg,#65727d,#252c35)"></button>
+<button class="swatch" data-paint="#8d20ff" aria-label="بنفش" style="background:#8d20ff"></button>
+<button class="swatch" data-paint="#e51d36" aria-label="قرمز" style="background:#e51d36"></button>
+<button class="swatch" data-paint="#0879e8" aria-label="آبی" style="background:#0879e8"></button>
+<button class="swatch" data-paint="#eeeeee" aria-label="سفید" style="background:#eeeeee"></button>
+<button class="swatch" data-paint="#111318" aria-label="مشکی" style="background:#111318"></button>
+<button class="swatch" data-paint="#13a66b" aria-label="سبز" style="background:#13a66b"></button>
+<button class="swatch" data-paint="#e8a51c" aria-label="طلایی" style="background:#e8a51c"></button>
+<button class="swatch" data-paint="#ff5bbd" aria-label="صورتی" style="background:#ff5bbd"></button>
+<button class="swatch" data-paint="#9aa7b5" aria-label="نقره‌ای" style="background:#9aa7b5"></button>
+</div>
+<label for="rimColor">رنگ رینگ</label><select id="rimColor"><option value="silver">نقره‌ای</option><option value="purple">بنفش</option><option value="gold">طلایی</option><option value="black">مشکی</option></select>
+<div class="gStats">تغییرات ظاهری ذخیره می‌شوند و در مسابقه هم اعمال خواهند شد.</div>
+<button class="gBack" id="garageBack">بازگشت به منو</button></div></div>
+<div id="mainMenu"><div class="panel"><h1 id="brandTitle">HAISENSEN</h1><div class="sub">RACING • NO LIMITS</div><div id="secretToast">PHANTOM PROTOCOL ACTIVATED<br><b>PHANTOM MODE: ON</b><br>نور نیترو و مسیر مخفی فعال شد!</div>
+<button class="primary" id="menuRace">🏁 RACE <small>مسابقه</small></button>
+<button id="menuOnline">🌐 ONLINE <small>به‌زودی</small></button>
+<button id="menuGarage">🚘 GARAGE <small>گاراژ</small></button>
+<button id="menuSettings">⚙ SETTINGS <small>تنظیمات</small></button>
+<button class="reset" id="menuReset">↻ RESET <small>شروع دوباره از اول</small></button>
+<div style="margin-top:16px;color:#9d7cba;font-size:10px">DEVELOPED BY HAISENSEN</div></div></div>
+<div id="settingsPanel"><div class="inner"><h2 style="margin-top:0;color:#d9b8ff">SETTINGS / تنظیمات</h2>
+<label for="settingsDifficulty">درجه سختی</label><select id="settingsDifficulty"><option value="easy">آسان</option><option value="medium" selected>متوسط</option><option value="hard">سخت</option></select>
+<label for="graphicsQuality">کیفیت گرافیک</label><select id="graphicsQuality"><option value="1">معمولی</option><option value="1.5" selected>بالا</option><option value="2">خیلی بالا</option><option value="2.5">ULTRA • فوق‌العاده</option></select>
+<label><input id="soundToggle" type="checkbox" checked> صدای بازی فعال باشد</label>
+<button id="settingsClose" style="margin-top:15px">بازگشت</button></div></div>
+<button id="menuBack">بازگشت به منو</button>
+
+<div id="hud"><div class="p"><b id="carName">BMW 528i • 2014</b><br>گرافیک ارتقایافته</div><div class="p"><div id="speed">0</div><div style="text-align:center">km/h</div></div><div class="p">مسافت: <b id="dist">0.00</b> km<br>رتبه: <b id="rank">1 / 4</b><br>تا پایان: <b id="remaining">1.00</b> km</div></div>
+<div id="finishBanner" style="display:none;position:fixed;left:50%;top:43%;transform:translate(-50%,-50%);background:#07131dee;border:2px solid #fff;border-radius:18px;padding:22px 26px;text-align:center;min-width:230px;z-index:5">
+ <div style="font-size:28px;font-weight:bold">🏁 مسابقه تمام شد!</div>
+ <div id="finishResult" style="margin:12px 0">آفرین!</div>
+ <button id="restartRace" style="width:auto;height:auto;border-radius:10px;padding:10px 18px;font-size:15px">مسابقه دوباره</button>
+</div>
+<div id="note" class="p">با سه رقیب کامپیوتری مسابقه بده؛ از آن‌ها سبقت بگیر!</div>
+<div id="garage" class="p" style="display:none;position:fixed;top:130px;right:10px;pointer-events:auto;z-index:4;max-width:205px">
+<b>گاراژ و پیشرفت</b><br>💰 پول: <b id="money">0</b><br>
+<label for="cars">ماشین</label><br>
+<select id="cars" style="margin:4px 0;padding:7px;border-radius:7px;max-width:180px;width:100%">
+<option value="bmw">BMW 528i • رایگان</option><option value="m5">BMW M5 • قفل</option>
+<option value="benz">Mercedes C63 • قفل</option><option value="porsche">Porsche 911 • قفل</option>
+<option value="gtr">Nissan GT-R • قفل</option><option value="soren">SOREN Hypercar • قفل</option></select>
+<button id="unlockCar" style="width:100%;height:auto;border-radius:8px;padding:8px;font-size:13px">باز کردن ماشین</button>
+<div style="margin-top:8px">درجه سختی</div>
+<select id="difficulty" style="margin-top:4px;padding:7px;border-radius:7px;width:100%">
+<option value="easy">آسان</option><option value="medium" selected>متوسط</option><option value="hard">سخت</option></select>
+<div id="carStats" style="margin-top:6px;font-size:11px">سرعت نهایی: 210 km/h</div></div>
+<div id="nitroHud" class="p" style="position:fixed;bottom:100px;right:16px;min-width:145px;text-align:center;border-color:#a34cff">NITRO <b id="nitroPct">100%</b><div style="height:8px;background:#302342;border-radius:8px;overflow:hidden;margin-top:5px"><div id="nitroFill" style="height:100%;width:100%;background:linear-gradient(90deg,#7b2cff,#35d9ff)"></div></div></div>
+<div id="controls"><div class="group"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="group"><button class="pedal" data-k="brake">ترمز</button><button class="pedal" data-k="gas">گاز</button><button class="pedal" data-k="nitro" style="border-color:#9c4cff;color:#cda8ff">N₂O</button></div></div>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+const canvas=document.getElementById('gl'), gl=canvas.getContext('webgl',{antialias:true});
+if(!gl){document.getElementById('note').textContent='مرورگر این گوشی از WebGL پشتیبانی نمی‌کند.';return;}
+const vs=`attribute vec3 aPos; uniform mat4 uMVP; varying float vFog; void main(){vec4 p=uMVP*vec4(aPos,1.0);gl_Position=p;vFog=clamp((p.z/p.w+1.0)*0.5,0.0,1.0);}`;
+const fs=`precision mediump float; uniform vec3 uColor; varying float vFog; void main(){float f=pow(vFog,2.0)*0.48;vec3 haze=vec3(0.20,0.29,0.40);gl_FragColor=vec4(mix(uColor,haze,f),1.0);}`;
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s}
+const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);gl.useProgram(prog);
+const loc=gl.getAttribLocation(prog,'aPos'), mloc=gl.getUniformLocation(prog,'uMVP'), cloc=gl.getUniformLocation(prog,'uColor');
+const cube=[
+-1,-1,-1, 1,-1,-1, 1,1,-1, -1,-1,-1,1,1,-1,-1,1,-1,
+-1,-1,1,1,1,1,1,-1,1,-1,-1,1,-1,1,1,1,1,1,
+-1,-1,-1,-1,1,-1,-1,1,1,-1,-1,-1,-1,1,1,-1,-1,1,
+1,-1,-1,1,-1,1,1,1,1,1,-1,-1,1,1,1,1,1,-1,
+-1,1,-1,1,1,-1,1,1,1,-1,1,-1,1,1,1,-1,1,1,
+-1,-1,-1,-1,-1,1,1,-1,1,-1,-1,-1,1,-1,1,1,-1,-1];
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(cube),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
+function matMul(a,b){let o=new Float32Array(16);for(let r=0;r<4;r++)for(let c=0;c<4;c++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o}
+function perspective(fov,asp,n,f){let t=1/Math.tan(fov/2),o=new Float32Array(16);o[0]=t/asp;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o}
+function look(eye,center,up){let z=norm(sub(eye,center)),x=norm(cross(up,z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1])}
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>{let l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+function model(x,y,z,sx,sy,sz,rot=0){let c=Math.cos(rot),s=Math.sin(rot);return new Float32Array([c*sx,0,-s*sx,0,0,sy,0,0,s*sz,0,c*sz,0,x,y,z,1])}
+function draw(x,y,z,sx,sy,sz,color,viewProj,rot=0){let m=model(x,y,z,sx,sy,sz,rot);gl.uniformMatrix4fv(mloc,false,matMul(viewProj,m));gl.uniform3fv(cloc,color);gl.drawArrays(gl.TRIANGLES,0,36)}
+let keys={left:false,right:false,gas:false,brake:false,nitro:false},speed=0,carX=0,travel=0,dist=0,last=performance.now(),nitro=100,nitroActive=false;
+ let titleTaps=0,titleTapTimer=null,phantomMode=false;
+ $('brandTitle').addEventListener('click',()=>{titleTaps++;clearTimeout(titleTapTimer);titleTapTimer=setTimeout(()=>titleTaps=0,1800);if(titleTaps>=7){phantomMode=true;nitro=100;$('secretToast').style.display='block';$('brandTitle').style.textShadow='0 0 18px #35d9ff,0 0 35px #8d20ff';$('note').textContent='PHANTOM PROTOCOL فعال شد! وارد مسابقه شو.';titleTaps=0;}});
+ const FINISH_KM=1.0;
+ let raceFinished=false,selected='bmw',pendingCar='bmw',difficulty='medium',money=0;
+ const readStore=(k,f)=>{try{let v=localStorage.getItem(k);return v===null?f:JSON.parse(v)}catch(e){return f}};
+ const writeStore=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ money=readStore('haisensen_money',0);
+ let unlocked=readStore('haisensen_unlocked',['bmw']);
+ const garage={
+ bmw:{name:'BMW 528i • 2014',body:[.34,.43,.49],glass:[.32,.53,.62],sx:1,sz:1.9,top:210,accel:42,price:0,shape:'bmw'},
+ m5:{name:'BMW M5',body:[.12,.15,.19],glass:[.24,.34,.43],sx:1.03,sz:1.95,top:285,accel:52,price:1200,shape:'bmw'},
+ benz:{name:'Mercedes C63',body:[.55,.57,.59],glass:[.20,.31,.39],sx:1.02,sz:1.86,top:255,accel:47,price:900},
+ porsche:{name:'Porsche 911',body:[.68,.12,.08],glass:[.19,.28,.34],sx:.94,sz:1.72,top:275,accel:50,price:1500,shape:'porsche'},
+ gtr:{name:'Nissan GT-R',body:[.08,.20,.48],glass:[.17,.31,.43],sx:1.08,sz:1.92,top:295,accel:49,price:1800},
+ soren:{name:'SOREN Hypercar',body:[.34,.08,.72],glass:[.08,.18,.28],sx:1.12,sz:1.78,top:999,accel:99,price:100000,shape:'soren'}
+ };
+ let customPaint=readStore('haisensen_paint','default'),rimChoice=readStore('haisensen_rims','silver');
+ const paintRGB=value=>{if(value==='default')return null;let h=value.replace('#','');return [parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255]};
+ const carPicker=$('cars'),difficultyPicker=$('difficulty');
+ function syncCustomization(){document.querySelectorAll('#paintSwatches .swatch').forEach(b=>b.classList.toggle('active',b.dataset.paint===customPaint));$('rimColor').value=rimChoice;$('garageStats').textContent=garage[selected].name+' • سرعت نهایی '+garage[selected].top+' km/h • پول: '+money;$('garageCars').value=pendingCar;}
+ function updateGarageUI(){
+  $('money').textContent=money;
+  [...carPicker.options].forEach(o=>{let c=garage[o.value],ok=unlocked.includes(o.value);o.disabled=false;o.textContent=c.name+' • '+(ok?'باز':('قفل • '+c.price));});
+  carPicker.value=pendingCar;$('carName').textContent=garage[selected].name;
+  $('carStats').textContent='ماشین فعال: '+garage[selected].top+' km/h | ماشین انتخابی: '+garage[pendingCar].top+' km/h';
+  $('unlockCar').textContent=unlocked.includes(pendingCar)?(pendingCar===selected?'ماشین فعال است':'انتخاب این ماشین'):'باز کردن با '+garage[pendingCar].price+' پول';
+ }
+ carPicker.addEventListener('change',()=>{pendingCar=carPicker.value;if(unlocked.includes(pendingCar)){selected=pendingCar;$('note').textContent=garage[selected].name+' انتخاب شد.';}else{$('note').textContent='این ماشین قفل است؛ برای باز کردنش پول لازم داری.';}updateGarageUI();});
+ $('unlockCar').addEventListener('click',()=>{let v=pendingCar,c=garage[v];if(unlocked.includes(v)){selected=v;updateGarageUI();$('note').textContent=c.name+' انتخاب شد.';return;}if(money<c.price){$('note').textContent='پول کافی نداری؛ با بردن مسابقه پول جمع کن.';return;}money-=c.price;unlocked.push(v);selected=v;pendingCar=v;writeStore('haisensen_money',money);writeStore('haisensen_unlocked',unlocked);updateGarageUI();$('note').textContent=c.name+' باز شد!';});
+ $('garageCars').addEventListener('change',()=>{pendingCar=$('garageCars').value;carPicker.value=pendingCar;syncCustomization();});
+ $('garageUnlock').addEventListener('click',()=>{let v=pendingCar,c=garage[v];if(unlocked.includes(v)){selected=v;updateGarageUI();syncCustomization();return;}if(money<c.price){$('garageStats').textContent='پول کافی نداری؛ با بردن مسابقه پول جمع کن.';return;}money-=c.price;unlocked.push(v);selected=v;pendingCar=v;writeStore('haisensen_money',money);writeStore('haisensen_unlocked',unlocked);updateGarageUI();syncCustomization();});
+ $('paintSwatches').addEventListener('click',e=>{let b=e.target.closest('[data-paint]');if(!b)return;customPaint=b.dataset.paint;writeStore('haisensen_paint',customPaint);syncCustomization();});
+ $('rimColor').addEventListener('change',e=>{rimChoice=e.target.value;writeStore('haisensen_rims',rimChoice);});
+ difficultyPicker.addEventListener('change',()=>difficulty=difficultyPicker.value);
+ updateGarageUI();
+ const mainMenu=$('mainMenu'),menuBack=$('menuBack'),settingsPanel=$('settingsPanel');
+ const hideMenu=()=>{mainMenu.style.display='none';menuBack.style.display='block';};
+ const showMenu=()=>{mainMenu.style.display='flex';menuBack.style.display='none';$('garage').style.display='none';$('garagePage').style.display='none';settingsPanel.style.display='none';};
+ $('garageBack').addEventListener('click',showMenu);
+ $('menuRace').addEventListener('click',()=>{hideMenu();$('garage').style.display='none';$('garagePage').style.display='none';settingsPanel.style.display='none';resetRace();});
+ $('menuOnline').addEventListener('click',()=>{$('note').textContent='بازی آنلاین در آپدیت بعدی اضافه می‌شود.';});
+ $('menuGarage').addEventListener('click',()=>{hideMenu();$('garage').style.display='none';$('garagePage').style.display='block';settingsPanel.style.display='none';syncCustomization();});
+ $('menuSettings').addEventListener('click',()=>{hideMenu();$('garage').style.display='none';settingsPanel.style.display='flex';$('settingsDifficulty').value=difficultyPicker.value;});
+ $('settingsDifficulty').addEventListener('change',()=>{difficultyPicker.value=$('settingsDifficulty').value;difficulty=$('settingsDifficulty').value;});
+ $('graphicsQuality').addEventListener('change',()=>{window.gamePixelQuality=Number($('graphicsQuality').value);resize();});
+ $('soundToggle').addEventListener('change',e=>{window.gameSoundEnabled=e.target.checked;});
+ $('settingsClose').addEventListener('click',showMenu);
+ $('menuReset').addEventListener('click',()=>{if(confirm('همه پول‌ها و ماشین‌های بازشده پاک شوند و بازی از اول شروع شود؟')){try{localStorage.removeItem('haisensen_money');localStorage.removeItem('haisensen_unlocked');}catch(e){}location.reload();}});
+ menuBack.addEventListener('click',showMenu);
+
+ // Rival progress is continuous; opponents never respawn in front of the player.
+ const rivals=[
+  {x:-2.1,progress:.025,color:[.72,.12,.08],glass:[.18,.30,.38],baseSpeed:158},
+  {x:2.1,progress:.050,color:[.12,.48,.24],glass:[.20,.34,.42],baseSpeed:166},
+  {x:0,progress:.075,color:[.70,.68,.60],glass:[.18,.30,.36],baseSpeed:174}
+ ];
+ const rivalFactor=()=>difficulty==='easy'?.82:difficulty==='hard'?1.06:.94;
+ const getRank=()=>1+rivals.filter(r=>r.progress>dist).length;
+ function resetRace(){
+  raceFinished=false;speed=0;carX=0;travel=0;dist=0;
+  rivals.forEach((r,i)=>{r.progress=[.025,.050,.075][i];r.x=[-2.1,2.1,0][i];});
+  $('finishBanner').style.display='none';$('note').textContent='مسابقه شروع شد؛ از رقبا سبقت بگیر!';
+ }
+ $('restartRace').addEventListener('click',resetRace);
+ document.querySelectorAll('button').forEach(b=>{let k=b.dataset.k;if(!k)return;let down=e=>{e.preventDefault();keys[k]=true;b.classList.add('down')},up=e=>{e.preventDefault();keys[k]=false;b.classList.remove('down')};b.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(v=>b.addEventListener(v,up));});
+ addEventListener('keydown',e=>{let m={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake'};if(m[e.key])keys[m[e.key]]=true});
+ addEventListener('keyup',e=>{let m={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'gas',w:'gas',ArrowDown:'brake',s:'brake'};if(m[e.key])keys[m[e.key]]=false});
+ function resize(){let d=Math.min(devicePixelRatio||1,2.5)*(window.gamePixelQuality||1);d=Math.min(d,3);canvas.width=innerWidth*d;canvas.height=innerHeight*d;gl.viewport(0,0,canvas.width,canvas.height)}addEventListener('resize',resize);resize();
+ function drawRival(r,VP){
+  draw(r.x,.60,r.z,.76,.34,1.35,r.color,VP);draw(r.x,.91,r.z-.12,.58,.31,.65,r.glass,VP);
+  draw(r.x,.35,r.z,.70,.10,1.18,[.16,.18,.20],VP);
+  for(let wx of [-.68,.68])for(let wz of [-.78,.78])draw(r.x+wx,.34,r.z+wz,.13,.31,.25,[.025,.03,.035],VP);
+  draw(r.x-.53,.64,r.z+1.34,.12,.09,.05,[.95,.90,.72],VP);draw(r.x+.53,.64,r.z+1.34,.12,.09,.05,[.95,.90,.72],VP);
+ }
+ function finishRace(){
+  dist=FINISH_KM;raceFinished=true;speed=0;let rank=getRank(),reward=rank===1?500:rank===2?250:rank===3?150:75;
+  money+=reward;writeStore('haisensen_money',money);updateGarageUI();
+  $('finishBanner').style.display='block';$('finishResult').textContent=(rank===1?'🏆 اول شدی!':'رتبه '+rank+' از 4')+' | جایزه: '+reward+' پول';
+  $('note').textContent=rank===1?'بردی! پول جایزه اضافه شد.':'مسابقه تمام شد؛ دوباره تلاش کن!';
+ }
+ function render(now){let dt=Math.min(.04,(now-last)/1000);last=now;let cfg=garage[selected];
+  if(!raceFinished){
+   nitroActive=keys.nitro&&nitro>0&&speed>20; if(nitroActive)nitro=Math.max(0,nitro-34*dt);else nitro=Math.min(100,nitro+9*dt);
+   speed=Math.max(0,Math.min(cfg.top+(nitroActive?65:0),speed+((keys.gas?cfg.accel:0)+(nitroActive?95:0)-(keys.brake?75:9))*dt));
+   carX+=(((keys.right?1:0)-(keys.left?1:0))*speed*.022-carX)*Math.min(1,dt*3);
+   travel+=speed*dt*.07;dist+=speed*dt/3600;
+   rivals.forEach(r=>r.progress+=r.baseSpeed*rivalFactor()*dt/3600);
+   if(dist>=FINISH_KM)finishRace();
+  }
+  rivals.forEach(r=>r.z=-(r.progress-dist)*260-1);
+  $('speed').textContent=Math.round(speed);$('nitroPct').textContent=Math.round(nitro)+'%';$('nitroFill').style.width=nitro+'%';$('nitroHud').style.borderColor=nitroActive?'#35d9ff':'#a34cff';$('dist').textContent=dist.toFixed(2);$('rank').textContent=getRank()+' / 4';$('remaining').textContent=Math.max(0,FINISH_KM-dist).toFixed(2);
+  gl.enable(gl.DEPTH_TEST);gl.clearColor(phantomMode?.018:.012,phantomMode?.008:.018,phantomMode?.075:.045,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  let asp=canvas.width/canvas.height,P=perspective(Math.PI/3,asp,.1,500),V=look([carX*.35,5,10],[carX*.5,0,-15],[0,1,0]),VP=matMul(P,V);
+  // Dark asphalt, shoulders, reflective lane paint and roadside barriers.
+  draw(0,-.35,-100,90,.2,170,[.055,.075,.105],VP);
+  draw(0,-.08,-90,6.25,.12,150,[.105,.12,.15],VP);
+  draw(-3.25,-.015,-90,.42,.045,150,[.22,.25,.29],VP);
+  draw(3.25,-.015,-90,.42,.045,150,[.22,.25,.29],VP);
+  draw(-3.92,.015,-90,.045,.025,150,[.95,.72,.28],VP);
+  draw(3.92,.015,-90,.045,.025,150,[.95,.72,.28],VP);
+  // Wet-road mirror sheen and vivid neon edge strips.
+  draw(-3.48,.012,-90,.035,.012,150,[.10,.58,1],VP);draw(3.48,.012,-90,.035,.012,150,[.72,.12,1],VP);
+  for(let z=-6;z>-170;z-=14){let zz=z+(travel%14);draw(-1.0,.008,zz,.42,.008,4.2,[.12,.18,.27],VP);draw(1.0,.009,zz,.42,.008,4.2,[.14,.16,.30],VP);}
+  for(let z=-4;z>-190;z-=10){let zz=z+(travel%10);draw(0,.018,zz,.075,.028,2.5,[.92,.94,.98],VP);draw(-2.05,.014,zz,.025,.018,2.5,[.42,.49,.58],VP);draw(2.05,.014,zz,.025,.018,2.5,[.42,.49,.58],VP);}
+  for(let z=-8;z>-170;z-=18){let zz=z+(travel%18);draw(-4.65,.42,zz,.10,.55,.10,[.34,.39,.47],VP);draw(4.65,.42,zz,.10,.55,.10,[.34,.39,.47],VP);draw(-4.65,.98,zz,.48,.07,.10,[.95,.68,.22],VP);draw(4.65,.98,zz,.48,.07,.10,[.95,.68,.22],VP);}
+  // Night-city skyline with illuminated windows and streetlights.
+  for(let i=0;i<38;i++){
+   let z=-18-i*7+(travel%7),side=i%2?1:-1,bx=side*(8.4+(i%4)*1.25),h=4.5+(i%5)*1.15,w=1.35+(i%3)*.35;
+   draw(bx,h*.5,z,w,h*.5,1.35,i%3===0?[.12,.17,.25]:[.16,.20,.28],VP);
+   for(let row=0;row<3;row++)for(let col=0;col<2;col++)draw(bx+(col-.5)*w*.95,1.1+row*1.05,z+1.39,.18,.25,.045,((i+row+col)%3===0)?[1,.42,.16]:[.28,.72,1],VP);
+   if(i%3===0){draw(bx, h*.72,z+1.48,w*.42,.055,.06,[.56,.12,1],VP);draw(bx,h*.72+.14,z+1.50,w*.30,.025,.04,[.15,.78,1],VP);}
+   let lx=side*5.25;draw(lx,1.9,z,.055,1.9,.055,[.18,.22,.29],VP);draw(lx-side*.42,3.75,z,.48,.055,.055,[.22,.27,.34],VP);draw(lx-side*.78,3.67,z,.30,.09,.16,[1,.78,.42],VP);
+  }
+  // New cinematic skyline: moon, star lights and elevated neon tunnel gates.
+  draw(-15,15,-105,2.4,2.4,.35,[.48,.58,.82],VP);
+  for(let i=0;i<18;i++){let sx=-24+(i*17%48), sy=9+(i*7%15), sz=-45-(i*13%125);draw(sx,sy,sz,.045,.045,.045,(i%3===0)?[.55,.28,1]:[.30,.65,1],VP);}
+  for(let z=-35;z>-155;z-=40){let zz=z+(travel%40);draw(-4.9,3.8,zz,.07,.07,.07,[.15,.78,1],VP);draw(4.9,3.8,zz,.07,.07,.07,[.78,.18,1],VP);draw(0,7.1,zz,5.0,.07,.08,[.38,.12,.78],VP);draw(-4.9,5.45,zz,.07,1.7,.07,[.12,.52,.9],VP);draw(4.9,5.45,zz,.07,1.7,.07,[.58,.15,.9],VP);}
+  if(phantomMode){for(let z=-12;z>-145;z-=22){let zz=z+(travel%22);draw(-3.1,.03,zz,.035,.02,5,[.08,.82,1],VP);draw(3.1,.03,zz,.035,.02,5,[.82,.12,1],VP);}}
+  let finishZ=-(FINISH_KM-dist)*252;
+  if(finishZ<8&&finishZ>-220&&!raceFinished){for(let i=0;i<12;i++){let xx=-3.3+i*.6;draw(xx,.045,finishZ,.30,.035,.42,(i%2===0)?[.96,.96,.92]:[.035,.04,.045],VP);}draw(-3.55,1.25,finishZ,.10,1.25,.10,[.92,.92,.90],VP);draw(3.55,1.25,finishZ,.10,1.25,.10,[.92,.92,.90],VP);draw(0,2.45,finishZ,3.65,.12,.12,[.92,.12,.08],VP);}
+  for(let i=0;i<22;i++){let z=-12-i*8+(travel%8),side=i%2?1:-1;draw(side*(8+(i%4)*2),1.5,z,1.4,3+(i%3),1.5,i%2?[.10,.15,.25]:[.16,.19,.30],VP);draw(side*(8+(i%4)*2),2.6,z+1.53,.08,1.7,.045,[.20,.46,.78],VP);draw(side*5.5,.9,z-3,.22,.9,.22,[.30,.9,.95],VP);draw(side*5.5,2.1,z-3,.9,.9,.9,[.12,.20,.38],VP);draw(side*5.5,2.8,z-3,.65,.65,.65,[.22,.16,.42],VP);}
+  rivals.forEach(r=>{if(r.z>-170&&r.z<60)drawRival(r,VP)});
+  let x=carX,sx=cfg.sx,sz=cfg.sz,isPorsche=cfg.shape==='porsche',isSoren=cfg.shape==='soren',paint=paintRGB(customPaint)||cfg.body;
+  // BMW: long executive sedan with a tall cabin and signature twin-kidney grille.
+  // Porsche: lower, shorter 911 silhouette with sloping roof and rounded wide haunches.
+  draw(x,isPorsche?.52:(isSoren?.48:.65),isPorsche?.86:(isSoren?.92:1),sx*(isPorsche?1.02:(isSoren?1.10:1)),isPorsche?.30:(isSoren?.25:.38),sz*(isPorsche?.94:(isSoren?.88:1)),paint,VP);
+  draw(x,isPorsche?.43:(isSoren?.40:.48),isPorsche?1.62:(isSoren?1.38:1+sz*.91),sx*.91,isSoren?.10:.13,.22,[.12,.14,.17],VP);
+  draw(x,isPorsche?.80:.99,isPorsche?.10:.35,sx*(isPorsche?.77:.76),isPorsche?.28:.42,sz*(isPorsche?.37:.45),[.10,.17,.23],VP);
+  draw(x,isPorsche?.82:1.02,isPorsche?.12:.42,sx*(isPorsche?.70:.68),isPorsche?.22:.31,sz*(isPorsche?.30:.36),cfg.glass,VP);
+  draw(x,isPorsche?.99:1.24,isPorsche?.02:.15,sx*(isPorsche?.56:.53),.05,sz*(isPorsche?.24:.28),paint,VP);
+  draw(x,.70,isPorsche?1.78:1+sz*1.105,sx*(isPorsche?.43:.56),.075,.055,[.035,.045,.055],VP);
+  if(!isPorsche){draw(x-.25,.70,1+sz*1.11,.16,.12,.06,[.025,.03,.04],VP);draw(x+.25,.70,1+sz*1.11,.16,.12,.06,[.025,.03,.04],VP);}
+  else {draw(x,.48,-.55,sx*1.04,.13,.26,cfg.body,VP);draw(x,.87,-.08,sx*.88,.12,.55,cfg.body,VP);}
+  draw(x,.37,-.2,sx*.92,.12,sz*.87,[.20,.25,.29],VP);
+  // Premium bodywork: sculpted side skirts, front/rear splitters, hood ridges and neon underglow.
+  draw(x,.30,.15,sx*1.02,.075,sz*.82,[.045,.055,.075],VP);
+  draw(x,.32,sz*1.02,sx*1.02,.075,.18,[.08,.10,.14],VP);
+  draw(x,.31,-sz*.98,sx*1.04,.07,.20,[.06,.07,.11],VP);
+  draw(x-.38,.79,.52,.035,.025,sz*.48,[.62,.68,.78],VP);draw(x+.38,.79,.52,.035,.025,sz*.48,[.62,.68,.78],VP);
+  draw(x,.18,.05,sx*.70,.025,sz*.62,isSoren?[.62,.16,1]:[.10,.55,.95],VP);
+  // Sport wheel hubs and metallic rim rings.
+  let rimRGB=rimChoice==='purple'?[.58,.20,.95]:rimChoice==='gold'?[.92,.66,.16]:rimChoice==='black'?[.055,.065,.08]:[.48,.55,.65];
+  for(let wx of [-.88,.88])for(let wz of [-.25,1.9]){draw(x+wx*sx,.36,wz*sz,.095,.22,.19,rimRGB,VP);draw(x+wx*sx,.36,wz*sz,.045,.12,.12,[.08,.12,.18],VP);}
+  if(!isPorsche&&!isSoren){draw(x-.17*sx,.60,1+sz*1.035,.10,.19,.025,[.55,.62,.72],VP);draw(x+.17*sx,.60,1+sz*1.035,.10,.19,.025,[.55,.62,.72],VP);}
+  if(isPorsche){draw(x,.48,-sz*1.02,sx*.72,.055,.12,[.88,.12,.08],VP);}
+  if(isSoren){draw(x,.88,-sz*.92,sx*.78,.045,.55,[.48,.12,.82],VP);draw(x-.65,.88,-sz*.86,.06,.22,.32,[.12,.72,1],VP);draw(x+.65,.88,-sz*.86,.06,.22,.32,[.12,.72,1],VP);}
+  // Headlight glow bars and colored rear light signatures.
+  draw(x-.48*sx,.68,1+sz*1.04,.16,.035,.035,[.30,.78,1],VP);draw(x+.48*sx,.68,1+sz*1.04,.16,.035,.035,[.30,.78,1],VP);
+  draw(x-.55*sx,.69,-sz*1.02,.22,.045,.035,[1,.035,.08],VP);draw(x+.55*sx,.69,-sz*1.02,.22,.045,.035,[1,.035,.08],VP);
+  // Small signature hood badge; color differs by manufacturer/model.
+  draw(x,.79,1+sz*.56,.095,.025,.11,isSoren?[.72,.28,1]:(isPorsche?[.88,.72,.28]:[.78,.84,.92]),VP);
+  draw(x,.53,-.2,sx*.90,.10,sz*.90,[.10,.12,.15],VP);
+  if(nitroActive){draw(x-.30,.48,-sz*1.18,.13,.10,.62,[.10,.55,1],VP);draw(x+.30,.48,-sz*1.18,.13,.10,.62,[.55,.18,1],VP);draw(x,.48,-sz*1.42,.19,.12,.85,[.12,.72,1],VP);draw(x-.30,.48,-sz*1.72,.075,.07,.52,[.24,.82,1],VP);draw(x+.30,.48,-sz*1.72,.075,.07,.52,[.72,.28,1],VP);}
+  for(let wx of [-.88,.88])for(let wz of [-.25,1.9]){
+   draw(x+wx*sx,.36,wz*sz,.16,.36,.34,[.025,.03,.04],VP);
+   draw(x+wx*sx*1.035,.36,wz*sz,.075,.20,.19,[.46,.51,.58],VP);
+  }
+  for(let side of [-1,1]){draw(x+side*.78*sx,.78,.70,.045,.12,.48,[.70,.82,.91],VP);draw(x+side*.72*sx,.70,-.82,.12,.08,.20,[.92,.10,.07],VP);}
+  // Distinctive front lighting: BMW gets sharp twin LED bars; Porsche gets round 911-style lamps.
+  if(isSoren){
+   // SOREN signature split violet LED blades and glowing center crest.
+   for(let side of [-1,1]){draw(x+side*.70*sx,.72,1+sz*.96,.34,.075,.09,[.58,.22,1],VP);draw(x+side*.70*sx,.72,1+sz*.99,.22,.035,.10,[.18,.82,1],VP);}
+   draw(x,.58,1+sz*.99,.17,.13,.06,[.75,.42,1],VP);
+  } else if(!isPorsche){
+   for(let side of [-1,1]){
+    draw(x+side*.69*sx,.77,1+sz*1.00,.31,.13,.085,[.76,.91,1],VP);
+    draw(x+side*.76*sx,.77,1+sz*1.015,.19,.075,.10,[.98,.99,1],VP);
+    draw(x+side*.56*sx,.76,1+sz*1.005,.075,.10,.08,[.25,.68,1],VP);
+   }
+   // BMW twin-kidney grille accents
+   draw(x-.16*sx,.61,1+sz*1.015,.13,.24,.055,[.025,.035,.05],VP);
+   draw(x+.16*sx,.61,1+sz*1.015,.13,.24,.055,[.025,.035,.05],VP);
+  } else {
+   for(let side of [-1,1]){
+    draw(x+side*.66*sx,.79,1+sz*.99,.25,.24,.09,[.17,.23,.31],VP);
+    draw(x+side*.66*sx,.79,1+sz*1.035,.18,.17,.10,[.92,.97,1],VP);
+    draw(x+side*.66*sx,.79,1+sz*1.075,.095,.095,.035,[.48,.78,1],VP);
+   }
+  }
+  requestAnimationFrame(render)}
+requestAnimationFrame(render);
+})();
+</script></body></html>
